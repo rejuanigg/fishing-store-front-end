@@ -1,8 +1,8 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { CircleAlert, CircleCheck, TriangleAlert, Info } from '@lucide/vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { CircleAlert, CircleCheck, TriangleAlert, Info } from '@lucide/vue'
 
-const emit = defineEmits(['closeModal', 'confirmAction']);
+const emit = defineEmits(['closeModal', 'confirmAction'])
 
 const props = defineProps({
   title: String,
@@ -10,12 +10,12 @@ const props = defineProps({
 
   variant: {
     type: String,
-    default: 'info'
+    default: 'info',
   },
 
   confirmText: {
     type: String,
-    default: 'Continuar'
+    default: 'Continuar',
   },
 })
 
@@ -32,13 +32,13 @@ const variants = {
 
   success: {
     icon: CircleCheck,
-    bg: 'bg-blue-700',
+    bg: 'bg-emerald-600',
   },
 
   warning: {
     icon: TriangleAlert,
-    bg: 'bg-amber-500'
-  }
+    bg: 'bg-amber-600',
+  },
 }
 
 const isVisible = ref(false)
@@ -72,18 +72,19 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="fixed left-4 right-4 bottom-24 z-50 transition duration-300 ease-out"
-    :class="isVisible ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-4 opacity-0 scale-[0.98]'"
+    class="fixed left-4 right-4 bottom-24 z-50 mx-auto max-w-sm transition duration-300 ease-out"
+    :class="
+      isVisible ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-4 opacity-0 scale-[0.98]'
+    "
   >
     <div
       class="flex items-center gap-3 rounded-2xl px-4 py-3 shadow-[0_14px_35px_rgba(15,23,42,0.18)] transition active:scale-[0.99]"
       :class="activeVariant.bg"
     >
-      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
-        <component
-          :is="activeVariant.icon"
-          class="size-5"
-        />
+      <div
+        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white"
+      >
+        <component :is="activeVariant.icon" class="size-5" />
       </div>
 
       <div class="min-w-0 flex-1">
