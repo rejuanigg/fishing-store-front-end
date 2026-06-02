@@ -1,27 +1,27 @@
 <script setup>
-import Modal from '@/components/UI/Modal.vue';
-import api from '@/services/api';
-import { computed, onMounted, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
-import { useCategoryStore } from '@/stores/category';
-import { useToastStore } from '@/stores/toast';
-import { useFormatPrice } from '@/composables/useFormatPrice';
+import Modal from '@/components/UI/Modal.vue'
+import api from '@/services/api'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useCategoryStore } from '@/stores/category'
+import { useToastStore } from '@/stores/toast'
+import { useFormatPrice } from '@/composables/useFormatPrice'
 
-const toast = useToastStore();
-const router = useRouter();
-const categoryStore = useCategoryStore();
+const toast = useToastStore()
+const router = useRouter()
+const categoryStore = useCategoryStore()
 
-const fetchLoading = ref(false);
+const fetchLoading = ref(false)
 
-const selectedSection = ref(null);
-const selectedCategory = ref(null);
+const selectedSection = ref(null)
+const selectedCategory = ref(null)
 
-const name = ref('');
-const description = ref('');
-const price = ref('');
-const actualStock = ref(1);
+const name = ref('')
+const description = ref('')
+const price = ref('')
+const actualStock = ref(1)
 
-const newCategories = ref([]);
+const newCategories = ref([])
 
 const modal = ref({
   visible: false,
@@ -31,28 +31,28 @@ const modal = ref({
   confirmText: '',
   action: null,
   showCancel: true,
-});
+})
 
-const { formatPrice } = useFormatPrice();
+const { formatPrice } = useFormatPrice()
 
 onMounted(() => {
-  categoryStore.fetch();
-});
+  categoryStore.fetch()
+})
 
-const sections = computed(() => categoryStore.sections);
-const categories = computed(() => categoryStore.categories);
+const sections = computed(() => categoryStore.sections)
+const categories = computed(() => categoryStore.categories)
 
 const filterCatBySec = computed(() => {
-  if (!selectedSection.value) return [];
+  if (!selectedSection.value) return []
 
   return categories.value.filter((category) => {
-    return category.section_id === selectedSection.value;
-  });
-});
+    return category.section_id === selectedSection.value
+  })
+})
 
 const canAddCategory = computed(() => {
-  return selectedCategory.value !== null;
-});
+  return selectedCategory.value !== null
+})
 
 const canSubmit = computed(() => {
   return (
@@ -62,67 +62,67 @@ const canSubmit = computed(() => {
     newCategories.value.length > 0 &&
     Number(actualStock.value) > 0 &&
     !fetchLoading.value
-  );
-});
+  )
+})
 
 watch(selectedSection, () => {
-  selectedCategory.value = null;
-});
+  selectedCategory.value = null
+})
 
 function closeModal() {
-  modal.value.visible = false;
+  modal.value.visible = false
 }
 
 function handlePrice(event) {
-  const value = event.target.value.replace(/\D/g, '').slice(0, 7);
-  price.value = value;
+  const value = event.target.value.replace(/\D/g, '').slice(0, 7)
+  price.value = value
 }
 
 function addCategory() {
-  if (!selectedCategory.value) return;
+  if (!selectedCategory.value) return
 
   const alreadyExists = newCategories.value.some((category) => {
-    return category.id === selectedCategory.value.id;
-  });
+    return category.id === selectedCategory.value.id
+  })
 
   if (alreadyExists) {
-    toast.show('Atención', 'Esta categoría ya fue agregada.', 'warning');
-    return;
+    toast.show('Atención', 'Esta categoría ya fue agregada.', 'warning')
+    return
   }
 
-  newCategories.value.push(selectedCategory.value);
-  selectedCategory.value = null;
+  newCategories.value.push(selectedCategory.value)
+  selectedCategory.value = null
 }
 
 function removeCategory(categoryId) {
   newCategories.value = newCategories.value.filter((category) => {
-    return category.id !== categoryId;
-  });
+    return category.id !== categoryId
+  })
 }
 
 function upStock() {
-  actualStock.value++;
+  actualStock.value++
 }
 
 function downStock() {
-  if (actualStock.value <= 1) return;
+  if (actualStock.value <= 1) return
 
-  actualStock.value--;
+  actualStock.value--
 }
 
 function normalizeStock() {
   if (!actualStock.value || actualStock.value < 1) {
-    actualStock.value = 1;
+    actualStock.value = 1
   }
 }
 
 async function onSubmit() {
   if (!canSubmit.value) {
-    toast.show('Atención', 'Completá todos los campos antes de guardar.', 'warning');
-    return;
+    toast.show('Atención', 'Completá todos los campos antes de guardar.', 'warning')
+    return
   }
 
-  fetchLoading.value = true;
+  fetchLoading.value = true
 
   try {
     const response = await api.post('/products', {
@@ -130,14 +130,14 @@ async function onSubmit() {
       description: description.value.trim(),
       price: Number(price.value),
       categories: newCategories.value.map((category) => category.id),
-    });
+    })
 
     await api.post('/stocks', {
       product_id: response.data.data.id,
       quantity: Number(actualStock.value),
-    });
+    })
 
-    const productId = response.data.data.id;
+    const productId = response.data.data.id
 
     modal.value = {
       visible: true,
@@ -147,26 +147,27 @@ async function onSubmit() {
       confirmText: 'Cargar imágenes',
       action: () => successModal(productId),
       showCancel: false,
-    };
+    }
   } catch (error) {
-    const errors = error.response?.data?.errors;
+    const errors = error.response?.data?.errors
     const message = errors
       ? Object.values(errors).flat().join(' | ')
-      : error.response?.data?.message ?? 'No se puede crear el producto, revisá bien antes de enviar.';
+      : (error.response?.data?.message ??
+        'No se puede crear el producto, revisá bien antes de enviar.')
 
-    toast.show('Error', message, 'error');
+    toast.show('Error', message, 'error')
   } finally {
-    fetchLoading.value = false;
+    fetchLoading.value = false
   }
 }
 
 function successModal(id) {
-  toast.show('Éxito', 'Producto creado correctamente', 'success');
+  toast.show('Éxito', 'Producto creado correctamente', 'success')
 
   router.replace({
     name: 'admin-product-image',
     params: { id },
-  });
+  })
 }
 </script>
 
@@ -178,31 +179,42 @@ function successModal(id) {
           Panel admin
         </span>
 
-        <h1 class="text-2xl font-black tracking-tight text-blue-950">
-          Crear producto
-        </h1>
+        <h1 class="text-2xl font-black tracking-tight text-blue-950">Crear producto</h1>
 
         <p class="text-sm font-medium leading-6 text-slate-500">
           Creá un producto para mostrarlo en la tienda. Después vas a poder cargar sus imágenes.
         </p>
       </section>
 
-      <form @submit.prevent="onSubmit" class="rounded-[34px] border border-slate-100 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
+      <form
+        @submit.prevent="onSubmit"
+        @keydown.enter.prevent
+        class="rounded-[34px] border border-slate-100 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]"
+      >
         <div class="flex flex-col gap-6">
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-black text-blue-900">
-              Nombre
-            </label>
+            <label class="text-sm font-black text-blue-900"> Nombre </label>
 
-            <input v-model="name" type="text" placeholder="Ej: Reel Shimano FX" class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition placeholder:text-slate-400 focus:border-blue-500">
+            <input
+              v-model="name"
+              type="text"
+              placeholder="Ej: Reel Shimano FX"
+              class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
+            />
           </div>
 
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-black text-blue-900">
-              Precio
-            </label>
+            <label class="text-sm font-black text-blue-900"> Precio </label>
 
-            <input :value="price" @input="handlePrice" type="text" inputmode="numeric" placeholder="Ej: 120000" maxlength="7" class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition placeholder:text-slate-400 focus:border-blue-500">
+            <input
+              :value="price"
+              @input="handlePrice"
+              type="text"
+              inputmode="numeric"
+              placeholder="Ej: 120000"
+              maxlength="7"
+              class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
+            />
 
             <span class="text-sm font-black text-blue-700">
               {{ formatPrice(Number(price) || 0) }}
@@ -210,23 +222,24 @@ function successModal(id) {
           </div>
 
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-black text-blue-900">
-              Descripción
-            </label>
+            <label class="text-sm font-black text-blue-900"> Descripción </label>
 
-            <textarea v-model="description" placeholder="Describe el producto..." class="min-h-[140px] rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold text-blue-950 outline-none resize-none transition placeholder:text-slate-400 focus:border-blue-500"></textarea>
+            <textarea
+              v-model="description"
+              placeholder="Describe el producto..."
+              class="min-h-[140px] rounded-2xl border border-slate-200 bg-white p-4 text-sm font-semibold text-blue-950 outline-none resize-none transition placeholder:text-slate-400 focus:border-blue-500"
+            ></textarea>
           </div>
 
           <div class="grid grid-cols-1 gap-4 min-[520px]:grid-cols-2">
             <div class="flex flex-col gap-2">
-              <label class="text-sm font-black text-blue-900">
-                Sección
-              </label>
+              <label class="text-sm font-black text-blue-900"> Sección </label>
 
-              <select v-model="selectedSection" class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition focus:border-blue-500">
-                <option :value="null" disabled>
-                  Seleccioná una sección
-                </option>
+              <select
+                v-model="selectedSection"
+                class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition focus:border-blue-500"
+              >
+                <option :value="null" disabled>Seleccioná una sección</option>
 
                 <option v-for="section in sections" :key="section.id" :value="section.id">
                   {{ section.name }}
@@ -235,14 +248,14 @@ function successModal(id) {
             </div>
 
             <div class="flex flex-col gap-2">
-              <label class="text-sm font-black text-blue-900">
-                Categoría
-              </label>
+              <label class="text-sm font-black text-blue-900"> Categoría </label>
 
-              <select v-model="selectedCategory" :disabled="!selectedSection" class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition disabled:bg-slate-100 disabled:text-slate-400 focus:border-blue-500">
-                <option :value="null">
-                  Seleccioná una categoría
-                </option>
+              <select
+                v-model="selectedCategory"
+                :disabled="!selectedSection"
+                class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition disabled:bg-slate-100 disabled:text-slate-400 focus:border-blue-500"
+              >
+                <option :value="null">Seleccioná una categoría</option>
 
                 <option v-for="category in filterCatBySec" :key="category.id" :value="category">
                   {{ category.name }}
@@ -252,32 +265,46 @@ function successModal(id) {
           </div>
 
           <div class="flex flex-col gap-3">
-            <button type="button" @click="addCategory" :disabled="!canAddCategory" class="h-11 rounded-2xl border border-blue-100 bg-blue-50 text-sm font-black text-blue-700 transition active:scale-[0.98] disabled:border-slate-100 disabled:bg-slate-100 disabled:text-slate-400 disabled:active:scale-100">
+            <button
+              type="button"
+              @click="addCategory"
+              :disabled="!canAddCategory"
+              class="h-11 rounded-2xl border border-blue-100 bg-blue-50 text-sm font-black text-blue-700 transition active:scale-[0.98] disabled:border-slate-100 disabled:bg-slate-100 disabled:text-slate-400 disabled:active:scale-100"
+            >
               Agregar categoría
             </button>
 
             <div v-if="newCategories.length" class="flex flex-wrap gap-2">
-              <span v-for="category in newCategories" :key="category.id" class="inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-2 text-sm font-black text-blue-800">
+              <span
+                v-for="category in newCategories"
+                :key="category.id"
+                class="inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-2 text-sm font-black text-blue-800"
+              >
                 <span class="max-w-[180px] truncate">
                   {{ category.name }}
                 </span>
 
-                <button type="button" @click="removeCategory(category.id)" class="text-red-500 font-black">
+                <button
+                  type="button"
+                  @click="removeCategory(category.id)"
+                  class="text-red-500 font-black"
+                >
                   ×
                 </button>
               </span>
             </div>
 
-            <p v-else class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-500">
+            <p
+              v-else
+              class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-500"
+            >
               Agregá al menos una categoría para clasificar el producto.
             </p>
           </div>
 
           <section class="rounded-[28px] border border-slate-100 bg-slate-50 p-4">
             <div>
-              <h2 class="text-lg font-black text-blue-950">
-                Inventario
-              </h2>
+              <h2 class="text-lg font-black text-blue-950">Inventario</h2>
 
               <p class="mt-1 text-sm font-medium leading-6 text-slate-500">
                 Seleccioná el stock disponible para este producto.
@@ -285,19 +312,37 @@ function successModal(id) {
             </div>
 
             <div class="mt-4 flex items-center justify-center gap-4">
-              <button type="button" @click="downStock" class="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-100 bg-white text-xl font-black text-blue-700 transition active:scale-[0.96]">
+              <button
+                type="button"
+                @click="downStock"
+                class="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-100 bg-white text-xl font-black text-blue-700 transition active:scale-[0.96]"
+              >
                 -
               </button>
 
-              <input v-model.number="actualStock" @blur="normalizeStock" min="1" type="number" class="h-11 w-24 rounded-2xl border border-slate-200 bg-white text-center text-lg font-black text-blue-950 outline-none focus:border-blue-500">
+              <input
+                v-model.number="actualStock"
+                @blur="normalizeStock"
+                min="1"
+                type="number"
+                class="h-11 w-24 rounded-2xl border border-slate-200 bg-white text-center text-lg font-black text-blue-950 outline-none focus:border-blue-500"
+              />
 
-              <button type="button" @click="upStock" class="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-100 bg-white text-xl font-black text-blue-700 transition active:scale-[0.96]">
+              <button
+                type="button"
+                @click="upStock"
+                class="flex h-11 w-11 items-center justify-center rounded-2xl border border-blue-100 bg-white text-xl font-black text-blue-700 transition active:scale-[0.96]"
+              >
                 +
               </button>
             </div>
           </section>
 
-          <button type="submit" :disabled="!canSubmit" class="h-13 rounded-2xl bg-blue-600 text-sm font-black text-white shadow-[0_14px_32px_rgba(5,150,105,0.22)] transition active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:active:scale-100">
+          <button
+            type="submit"
+            :disabled="!canSubmit"
+            class="h-13 rounded-2xl bg-blue-600 text-sm font-black text-white shadow-[0_14px_32px_rgba(5,150,105,0.22)] transition active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:active:scale-100"
+          >
             <span v-if="fetchLoading">Cargando...</span>
             <span v-else>Guardar producto</span>
           </button>
@@ -305,6 +350,15 @@ function successModal(id) {
       </form>
     </div>
 
-    <Modal v-if="modal.visible" :variant="modal.variant" :title="modal.title" :text="modal.text" :confirm-text="modal.confirmText" :show-cancel="modal.showCancel" @confirm-action="modal.action" @close-modal="closeModal" />
+    <Modal
+      v-if="modal.visible"
+      :variant="modal.variant"
+      :title="modal.title"
+      :text="modal.text"
+      :confirm-text="modal.confirmText"
+      :show-cancel="modal.showCancel"
+      @confirm-action="modal.action"
+      @close-modal="closeModal"
+    />
   </div>
 </template>

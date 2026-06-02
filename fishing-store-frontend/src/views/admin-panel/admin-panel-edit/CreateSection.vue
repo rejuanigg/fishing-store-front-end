@@ -1,17 +1,17 @@
 <script setup>
-import Modal from '@/components/UI/Modal.vue';
-import api from '@/services/api';
-import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useToastStore } from '@/stores/toast';
-import { useCategoryStore } from '@/stores/category';
+import Modal from '@/components/UI/Modal.vue'
+import api from '@/services/api'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useToastStore } from '@/stores/toast'
+import { useCategoryStore } from '@/stores/category'
 
-const toast = useToastStore();
-const router = useRouter();
-const categoryStore = useCategoryStore();
+const toast = useToastStore()
+const router = useRouter()
+const categoryStore = useCategoryStore()
 
-const name = ref('');
-const fetchLoading = ref(false);
+const name = ref('')
+const fetchLoading = ref(false)
 
 const modal = ref({
   visible: false,
@@ -21,28 +21,28 @@ const modal = ref({
   confirmText: '',
   action: null,
   showCancel: true,
-});
+})
 
 const canSubmit = computed(() => {
-  return name.value.trim() !== '' && !fetchLoading.value;
-});
+  return name.value.trim() !== '' && !fetchLoading.value
+})
 
 function closeModal() {
-  modal.value.visible = false;
+  modal.value.visible = false
 }
 
 async function onSubmit() {
   if (!canSubmit.value) {
-    toast.show('Atención', 'Ingresá un nombre para la sección.', 'warning');
-    return;
+    toast.show('Atención', 'Ingresá un nombre para la sección.', 'warning')
+    return
   }
 
-  fetchLoading.value = true;
+  fetchLoading.value = true
 
   try {
     await api.post('/sections', {
       name: name.value.trim(),
-    });
+    })
 
     modal.value = {
       visible: true,
@@ -52,26 +52,26 @@ async function onSubmit() {
       confirmText: 'Continuar',
       action: successModal,
       showCancel: false,
-    };
+    }
   } catch (error) {
-    const errors = error.response?.data?.errors;
+    const errors = error.response?.data?.errors
 
     const message = errors
       ? Object.values(errors).flat().join(' | ')
-      : error.response?.data?.message ?? 'No se pudo crear la sección';
+      : (error.response?.data?.message ?? 'No se pudo crear la sección')
 
-    toast.show('Error', message, 'error');
+    toast.show('Error', message, 'error')
   } finally {
-    fetchLoading.value = false;
+    fetchLoading.value = false
   }
 }
 
 async function successModal() {
-  await categoryStore.refresh();
+  await categoryStore.refresh()
 
-  toast.show('Éxito', 'Sección creada correctamente', 'success');
+  toast.show('Éxito', 'Sección creada correctamente', 'success')
 
-  router.replace({ name: 'admin-sections' });
+  return router.replace({ name: 'admin-sections' })
 }
 </script>
 
@@ -83,28 +83,28 @@ async function successModal() {
           Panel admin
         </span>
 
-        <h1 class="text-2xl font-black tracking-tight text-blue-950">
-          Crear sección
-        </h1>
+        <h1 class="text-2xl font-black tracking-tight text-blue-950">Crear sección</h1>
 
         <p class="text-sm font-medium leading-6 text-slate-500">
           Creá una sección para organizar las categorías y productos de la tienda.
         </p>
       </section>
 
-      <form @submit.prevent="onSubmit" class="rounded-[34px] border border-slate-100 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
+      <form
+        @submit.prevent="onSubmit"
+        @keydown.enter.prevent
+        class="rounded-[34px] border border-slate-100 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]"
+      >
         <div class="flex flex-col gap-6">
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-black text-blue-900">
-              Nombre
-            </label>
+            <label class="text-sm font-black text-blue-900"> Nombre </label>
 
             <input
               v-model="name"
               type="text"
               placeholder="Ej: Accesorios"
               class="h-13 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-blue-950 outline-none transition placeholder:text-slate-400 focus:border-blue-500"
-            >
+            />
           </div>
 
           <button

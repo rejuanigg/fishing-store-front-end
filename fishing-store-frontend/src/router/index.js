@@ -34,6 +34,7 @@ const router = createRouter({
     },
     {
       path: '/',
+      name: 'home',
       component: HomeView,
       meta: {
         showBottomNav: true,
@@ -122,6 +123,9 @@ const router = createRouter({
         {
           path: 'sections',
           name: 'admin-sections',
+          meta: {
+            panel: true,
+          },
           component: () => import('@/views/admin-panel/SectionPanelView.vue'),
         },
         {
@@ -137,6 +141,9 @@ const router = createRouter({
         {
           path: 'categories',
           name: 'admin-categories',
+          meta: {
+            panel: true,
+          },
           component: () => import('@/views/admin-panel/CategoryPanelView.vue'),
         },
         {
@@ -152,6 +159,9 @@ const router = createRouter({
         {
           path: 'products',
           name: 'admin-products',
+          meta: {
+            panel: true,
+          },
           component: () => import('@/views/admin-panel/ProductPanelView.vue'),
         },
         {
