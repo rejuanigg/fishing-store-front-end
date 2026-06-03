@@ -768,8 +768,10 @@ async function successDeleteModal() {
                   <span v-else>Reemplazar</span>
 
                   <input
-                    type="file"
                     @change="handleUpdate($event, img.id, index)"
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp"
                     class="hidden"
                     :disabled="replacingImageId === img.id"
                   />
